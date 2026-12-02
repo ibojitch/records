@@ -1,0 +1,35 @@
+[
+  {
+    "id": "afterimage",
+    "title": "残像 / Afterimage",
+    "artist": "Bojigen Re;cords",
+    "genre": "Electronica",
+    "releaseDate": "2026-12-02",
+    "description": "低く刻むパルスに、短いシンセの残響が重なる。",
+    "lyrics": "暗がりを抜けたあと\nまぶたの奥に赤が残る\n\nStill moving through the afterimage.",
+    "mp3": "assets/afterimage.mp3",
+    "artwork": "assets/afterimage.jpg"
+  },
+  {
+    "id": "midnight-relay",
+    "title": "Midnight Relay",
+    "artist": "Bojigen Re;cords",
+    "genre": "Synthwave",
+    "releaseDate": "2026-12-02",
+    "description": "夜の街を走るベースと、反復するアルペジオ。",
+    "lyrics": "Send a signal through the night\nCatch the echo, hold the light.",
+    "mp3": "assets/midnight-relay.mp3",
+    "artwork": "assets/midnight-relay.jpg"
+  },
+  {
+    "id": "low-tide",
+    "title": "凪 / Low Tide",
+    "artist": "Bojigen Re;cords",
+    "genre": "Ambient",
+    "releaseDate": "2026-12-02",
+    "description": "波が引くように音の輪郭がほどけていくアンビエント。",
+    "lyrics": "",
+    "mp3": "assets/low-tide.mp3",
+    "artwork": "assets/low-tide.jpg"
+  }
+]

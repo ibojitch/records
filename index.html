@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bojigen Re;cords の楽曲カタログ。気になるトラックを見つけて、その場で試聴できます。">
+  <meta name="theme-color" content="#101011">
+  <title>Bojigen Re;cords</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Bojigen Re;cords</a>
+      <a class="header-link" href="#tracks">楽曲一覧</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="site-title">
+      <div class="hero-content">
+        <p class="eyebrow">INDEPENDENT MUSIC LABEL</p>
+        <h1 id="site-title">Bojigen<br>Re<span>;</span>cords</h1>
+        <a class="hero-button" href="#tracks">楽曲を探す</a>
+      </div>
+    </section>
+    <section id="tracks" class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-head">
+        <div><p class="eyebrow">CATALOG</p><h2 id="catalog-title">楽曲一覧</h2></div>
+        <div class="filters" role="search" aria-label="楽曲検索">
+          <label class="search"><span aria-hidden="true">⌕</span><input id="query" type="search" placeholder="曲名・ジャンル" aria-label="曲名・ジャンルで検索"></label>
+          <label class="genre"><select id="genre" aria-label="ジャンル"><option value="">すべてのジャンル</option></select></label>
+        </div>
+      </div>
+      <div class="catalog-rule"><p id="catalog-status" role="status">読み込み中…</p></div>
+      <ul id="track-list" class="track-list"></ul>
+      <p id="catalog-message" class="catalog-message" hidden></p>
+      <noscript>楽曲一覧とプレーヤーを使うには JavaScript を有効にしてください。</noscript>
+    </section>
+    <footer>Bojigen Re;cords</footer>
+  </main>
+  <aside id="lyrics-panel" class="lyrics-panel" aria-labelledby="lyrics-heading" hidden>
+    <div class="lyrics-head"><h2 id="lyrics-heading">歌詞</h2><button id="close-lyrics" type="button" aria-label="歌詞を閉じる">×</button></div>
+    <p id="lyrics-text"></p>
+  </aside>
+  <section class="player" aria-label="共通プレーヤー">
+    <div class="shell player-inner">
+      <div class="now">
+        <div class="now-art"><img id="now-art" alt="" hidden><span aria-hidden="true">♫</span></div>
+        <div class="now-info"><strong id="now-title">楽曲を選択</strong><span id="now-artist">Bojigen Re;cords</span></div>
+      </div>
+      <div class="transport">
+        <div class="transport-buttons">
+          <button id="previous" type="button" aria-label="前の曲" disabled></button>
+          <button id="toggle" type="button" aria-label="再生" disabled></button>
+          <button id="next" type="button" aria-label="次の曲" disabled></button>
+        </div>
+        <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="再生位置" disabled><span id="duration">0:00</span></div>
+      </div>
+      <div class="player-tools">
+        <button id="show-lyrics" type="button" aria-controls="lyrics-panel" aria-expanded="false" disabled>歌詞</button>
+        <div class="volume"><button id="mute" type="button" aria-label="ミュート"></button><input id="volume" type="range" min="0" max="1" value="1" step="0.01" aria-label="音量"></div>
+      </div>
+    </div>
+    <audio id="audio" preload="none"></audio>
+  </section>
+  <p id="notice" class="notice" role="status"></p>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <form method="dialog">
+      <div class="lyrics-head"><h2 id="share-title">楽曲を共有</h2><button aria-label="共有を閉じる">×</button></div>
+      <label for="share-url">楽曲 URL</label>
+      <input id="share-url" type="url" readonly>
+      <button id="copy-url" type="button">コピー</button>
+      <p id="copy-status" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
