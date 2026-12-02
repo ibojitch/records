@@ -1,35 +1,10 @@
 [
   {
-    "id": "afterimage",
-    "title": "残像 / Afterimage",
-    "artist": "Bojigen Re;cords",
-    "genre": "Electronica",
-    "releaseDate": "2026-12-02",
-    "description": "低く刻むパルスに、短いシンセの残響が重なる。",
-    "lyrics": "暗がりを抜けたあと\nまぶたの奥に赤が残る\n\nStill moving through the afterimage.",
-    "mp3": "assets/afterimage.mp3",
-    "artwork": "assets/afterimage.jpg"
-  },
-  {
-    "id": "midnight-relay",
-    "title": "Midnight Relay",
-    "artist": "Bojigen Re;cords",
-    "genre": "Synthwave",
-    "releaseDate": "2026-12-02",
-    "description": "夜の街を走るベースと、反復するアルペジオ。",
-    "lyrics": "Send a signal through the night\nCatch the echo, hold the light.",
-    "mp3": "assets/midnight-relay.mp3",
-    "artwork": "assets/midnight-relay.jpg"
-  },
-  {
-    "id": "low-tide",
-    "title": "凪 / Low Tide",
-    "artist": "Bojigen Re;cords",
-    "genre": "Ambient",
-    "releaseDate": "2026-12-02",
-    "description": "波が引くように音の輪郭がほどけていくアンビエント。",
-    "lyrics": "",
-    "mp3": "assets/low-tide.mp3",
-    "artwork": "assets/low-tide.jpg"
+    "id": "un-kono-nakigoe",
+    "title": "うん、この鳴き声",
+    "artist": "oppese",
+    "mp3": "assets/うん、この鳴き声.mp3",
+    "artwork": "assets/うん、この鳴き声.png",
+    "lyrics": "[Intro - Gentle Acoustic Guitar]\n[Verse 1]\n小さな頃の　日曜日\n朝日が差し込む　お手洗い\n耳をすませば　聞こえてきた\n誰かが僕を　呼ぶような声\n便器の中を　のぞき込むと\nそこには小さな　命のかたち\nあの日の僕は　まだ知らなかった\n君にも声が　あるということ\n[Chorus]\nうんこの鳴き声　聞こえるかい\nどこか懐かしい　優しい声\n昨日食べた　あのごはんが\n姿を変えて　旅に出る\nありがとう　さようなら\n君のことは　忘れない\nレバーをそっと　引きながら\n僕は静かに　見送った\n[Interlude - Angelic High-Pitched Female Choir]\nウンコー　ウンコー\nウンコッコー\nウンコー　ウンコー\nウンコッコー\n[Verse 2]\n大人になって　忙しくなって\nゆっくり座ることも　なくなった\n出そうで出ない　そんな朝には\n人生の厳しさを　知りました\n力を入れても　ダメなとき\n力を抜いたら　うまくいく\nそんな当たり前の　ことさえも\n君が僕に　教えてくれた\n[Bridge - Emotional Strings]\n形も色も　違うけど\nみんな誰かの　大切なうんこ\nこの広い空の　下で今日も\n誰かがそっと　踏ん張っている\n[Final Chorus]\nうんこの鳴き声　聞こえるかい\nあの日と変わらぬ　優しい声\nどんなに辛い　昨日だって\n水に流して　生きてゆこう\nありがとう　さようなら\nまた明日も　会えるかな\n紙がないことに　気づいたのは\n君を見送った　そのあとでした"
   }
 ]

@@ -17,7 +17,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .brand-mark i:nth-child(3){height:25px}
 .header-link{color:var(--muted);font-size:.9rem}
 .header-link:hover{color:var(--text)}
-.hero{position:relative;isolation:isolate;min-height:365px;margin-top:30px;display:flex;align-items:center;overflow:hidden;border:1px solid #382a25;background:#1b1414 url("assets/hero.png") center/cover no-repeat}
+.hero{position:relative;isolation:isolate;min-height:365px;margin-top:30px;display:flex;align-items:center;overflow:hidden;border:1px solid #382a25;background:
+  linear-gradient(169deg,transparent 54%,#ff632e76 54.5%,#ff632e20 56%,transparent 60%),
+  radial-gradient(circle at 75% 51%,#130e11 0 155px,#3c1816 174px,#a13922 184px,#3a1a17 192px,#1b1414 218px,#100e10 280px)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#100e10 0%,#100e10d9 25%,#100e1020 63%,transparent)}
 .hero-content{padding:38px clamp(28px,5vw,75px)}
 .eyebrow{margin:0 0 12px;color:var(--accent);font-size:.83rem;font-weight:750;letter-spacing:.19em}

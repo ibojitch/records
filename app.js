@@ -110,10 +110,14 @@ function trackCard(track) {
 
   const info = element("div", "track-info");
   const meta = element("div", "track-meta");
-  const date = element("time", "", track.releaseDate);
-  date.dateTime = track.releaseDate;
-  meta.append(element("span", "", track.genre), date);
-  info.append(meta, element("h3", "", track.title), element("p", "", track.artist));
+  if (track.genre) meta.append(element("span", "", track.genre));
+  if (track.releaseDate) {
+    const date = element("time", "", track.releaseDate);
+    date.dateTime = track.releaseDate;
+    meta.append(date);
+  }
+  if (meta.childElementCount) info.append(meta);
+  info.append(element("h3", "", track.title), element("p", "", track.artist));
   if (track.description) info.append(element("p", "description", track.description));
 
   const actions = element("div", "track-bottom");
@@ -272,7 +276,7 @@ function move(offset) {
 }
 
 function readTrack(entry, ids) {
-  const required = ["id", "title", "artist", "genre", "releaseDate", "mp3", "artwork"];
+  const required = ["id", "title", "artist", "mp3", "artwork"];
   if (!entry || required.some((key) => typeof entry[key] !== "string" || !entry[key].trim())) {
     throw new Error("必須項目が不足しています。");
   }
@@ -289,6 +293,8 @@ function readTrack(entry, ids) {
     ...entry,
     mp3: path(entry.mp3),
     artwork: path(entry.artwork),
+    genre: typeof entry.genre === "string" ? entry.genre.trim() : "",
+    releaseDate: typeof entry.releaseDate === "string" ? entry.releaseDate.trim() : "",
     lyrics: typeof entry.lyrics === "string" ? entry.lyrics : "",
     description: typeof entry.description === "string" ? entry.description : ""
   };
@@ -301,7 +307,7 @@ async function initialize() {
     const data = await response.json();
     const ids = new Set();
     tracks = data.map((entry) => readTrack(entry, ids));
-    const genres = [...new Set(tracks.map((track) => track.genre))];
+    const genres = [...new Set(tracks.map((track) => track.genre).filter(Boolean))];
     genres.sort((a, b) => a.localeCompare(b, "ja"));
     get("genre").append(...genres.map((genre) => new Option(genre, genre)));
     const requested = new URL(location.href).searchParams.get("track");
