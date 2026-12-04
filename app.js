@@ -6,6 +6,7 @@ const list = get("track-list");
 const seek = get("seek");
 const panel = get("lyrics-panel");
 const shareDialog = get("share-dialog");
+const publicRecords = new URL("https://ibojitch.github.io/records/");
 const icons = {
   play: "M7 4v16l13-8z",
   pause: "M6 4h4v16H6zm8 0h4v16h-4z",
@@ -72,10 +73,12 @@ function trackUrl(track) {
 }
 
 function share(track) {
+  get("share-mp3-url").value = track.publishedMp3;
   get("share-url").value = trackUrl(track).href;
   get("copy-status").textContent = "";
   shareDialog.showModal();
-  get("share-url").select();
+  get("share-mp3-url").focus();
+  get("share-mp3-url").select();
 }
 
 function setLyrics(track, trigger = null) {
@@ -289,9 +292,12 @@ function readTrack(entry, ids) {
     if (!url.href.startsWith(directory.href)) throw new Error("素材にはサイト内の相対パスを指定してください。");
     return url.href;
   };
+  const mp3 = path(entry.mp3);
+  const publishedMp3 = new URL(mp3.slice(directory.href.length), publicRecords).href;
   return {
     ...entry,
-    mp3: path(entry.mp3),
+    mp3,
+    publishedMp3,
     artwork: path(entry.artwork),
     genre: typeof entry.genre === "string" ? entry.genre.trim() : "",
     releaseDate: typeof entry.releaseDate === "string" ? entry.releaseDate.trim() : "",
@@ -371,17 +377,18 @@ audio.addEventListener("error", () => {
   if (loaded) showNotice("音声ファイルを読み込めませんでした。");
   updatePlayback();
 });
-get("copy-url").addEventListener("click", async () => {
-  const field = get("share-url");
+async function copyShareUrl(field, name) {
   const status = get("copy-status");
   try {
     await navigator.clipboard.writeText(field.value);
-    status.textContent = "URL をコピーしました。";
+    status.textContent = name + " をコピーしました。";
   } catch {
     field.focus();
     field.select();
     status.textContent = "選択した URL をコピーしてください。";
   }
-});
+}
+get("copy-mp3-url").addEventListener("click", () => void copyShareUrl(get("share-mp3-url"), "MP3 URL"));
+get("copy-url").addEventListener("click", () => void copyShareUrl(get("share-url"), "曲ページ URL"));
 
 void initialize();
