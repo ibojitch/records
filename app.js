@@ -197,12 +197,27 @@ function selectTrack(track) {
   updatePlayback();
 }
 
+function publishMediaMetadata(track) {
+  try {
+    const session = navigator.mediaSession;
+    if (!session || typeof window.MediaMetadata !== "function") return;
+    session.metadata = new window.MediaMetadata({
+      title: track.title,
+      artist: track.artist,
+      artwork: [{ src: new URL(track.artwork, document.baseURI).href }],
+    });
+  } catch {
+    // Optional system metadata must not interrupt audio playback.
+  }
+}
+
 async function playTrack(track) {
   selectTrack(track);
   const request = ++playRequest;
   if (loaded !== track) {
     loaded = track;
     audio.src = track.mp3;
+    publishMediaMetadata(track);
   } else if (audio.error) {
     audio.load();
   }
