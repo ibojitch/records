@@ -204,6 +204,7 @@ function publishMediaMetadata(track) {
     session.metadata = new window.MediaMetadata({
       title: track.title,
       artist: track.artist,
+      album: "Re;cords",
       artwork: [{ src: new URL(track.artwork, document.baseURI).href }],
     });
   } catch {
