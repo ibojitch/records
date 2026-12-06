@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#101011">
   <title>Bojigen Re;cords</title>
   <link rel="stylesheet" href="style.css?v=mp3-share-1">
-  <script src="app.js?v=media-session-2" defer></script>
+  <script src="app.js?v=playback-modes-1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -51,8 +51,8 @@
       </div>
       <div class="transport">
         <div class="transport-buttons">
-          <button id="previous" type="button" aria-label="前の曲" disabled></button>
-          <button id="toggle" type="button" aria-label="再生" disabled></button>
+          <button id="previous" type="button" aria-label="曲頭へ。ダブルクリックで前の曲" title="曲頭へ。ダブルクリックで前の曲" disabled></button>
+          <button id="toggle" type="button" aria-label="全曲を順に再生" disabled></button>
           <button id="next" type="button" aria-label="次の曲" disabled></button>
         </div>
         <div class="timeline"><span id="elapsed">0:00</span><input id="seek" type="range" min="0" max="0" value="0" step="0.1" aria-label="再生位置" disabled><span id="duration">0:00</span></div>

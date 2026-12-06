@@ -19,6 +19,11 @@ let tracks = [];
 let current = null;
 let loaded = null;
 let playRequest = 0;
+let playbackMode = "catalog";
+let repeatTimer = null;
+let lastRewind = -Infinity;
+const singleRepeatDelay = 2000;
+const doubleClickWindow = 450;
 let lyricsTrack = null;
 let lyricsTrigger = null;
 let noticeTimer;
@@ -108,7 +113,7 @@ function trackCard(track) {
   image.src = track.artwork;
   image.alt = "";
   image.loading = "lazy";
-  const play = button("", "track-play", () => togglePlayback(track));
+  const play = button("", "track-play", () => toggleCover(track));
   cover.append(image, play);
 
   const info = element("div", "track-info");
@@ -155,10 +160,10 @@ function render() {
 }
 
 function updatePlayback() {
-  const playing = Boolean(current && loaded === current && !audio.paused && !audio.ended);
+  const playing = playbackActive();
   const toggle = get("toggle");
   icon(toggle, playing ? "pause" : "play");
-  toggle.setAttribute("aria-label", playing ? "一時停止" : "再生");
+  toggle.setAttribute("aria-label", playing ? "一時停止" : "全曲を順に再生");
   for (const card of list.children) {
     const track = tracks.find((candidate) => candidate.id === card.dataset.track);
     const selected = track === current;
@@ -173,6 +178,8 @@ function updatePlayback() {
 function selectTrack(track) {
   if (track === current) return;
   const followLyrics = lyricsTrack && lyricsTrigger === get("show-lyrics");
+  cancelRepeat();
+  lastRewind = -Infinity;
   ++playRequest;
   audio.pause();
   if (loaded) {
@@ -187,9 +194,8 @@ function selectTrack(track) {
   get("now-title").textContent = track.title;
   get("now-artist").textContent = track.artist;
   get("toggle").disabled = false;
-  const position = tracks.indexOf(track);
-  get("previous").disabled = position === 0;
-  get("next").disabled = position === tracks.length - 1;
+  get("previous").disabled = false;
+  get("next").disabled = false;
   get("show-lyrics").disabled = !track.lyrics.trim();
   const nextLyrics = followLyrics && track.lyrics.trim() ? track : null;
   setLyrics(nextLyrics, nextLyrics ? get("show-lyrics") : null);
@@ -212,7 +218,8 @@ function publishMediaMetadata(track) {
   }
 }
 
-async function playTrack(track) {
+async function playTrack(track, fromStart = false) {
+  cancelRepeat();
   selectTrack(track);
   const request = ++playRequest;
   if (loaded !== track) {
@@ -221,6 +228,8 @@ async function playTrack(track) {
     publishMediaMetadata(track);
   } else if (audio.error) {
     audio.load();
+  } else if (fromStart || audio.ended) {
+    audio.currentTime = 0;
   }
   prepareVolume();
   try {
@@ -231,15 +240,62 @@ async function playTrack(track) {
   updatePlayback();
 }
 
-function togglePlayback(track) {
-  if (!track) return;
-  if (track === loaded && !audio.paused && !audio.ended) {
-    ++playRequest;
-    audio.pause();
-    updatePlayback();
+function playbackActive() {
+  return Boolean(current && loaded === current &&
+    (repeatTimer !== null || (!audio.paused && !audio.ended)));
+}
+
+function cancelRepeat() {
+  if (repeatTimer !== null) clearTimeout(repeatTimer);
+  repeatTimer = null;
+}
+
+function pausePlayback() {
+  cancelRepeat();
+  ++playRequest;
+  audio.pause();
+  updatePlayback();
+}
+
+function toggleCatalog() {
+  lastRewind = -Infinity;
+  if (playbackActive()) {
+    pausePlayback();
   } else {
+    const target = current ?? tracks[0];
+    if (!target) return;
+    playbackMode = "catalog";
+    void playTrack(target);
+  }
+}
+
+function toggleCover(track) {
+  lastRewind = -Infinity;
+  if (track === current && playbackActive()) {
+    pausePlayback();
+  } else {
+    playbackMode = "single";
     void playTrack(track);
   }
+}
+
+function handleEnded() {
+  if (!current || loaded !== current || !audio.ended) return;
+  if (playbackMode === "catalog") {
+    move(1);
+  } else if (repeatTimer === null) {
+    const track = current;
+    const request = playRequest;
+    repeatTimer = setTimeout(() => {
+      repeatTimer = null;
+      if (request === playRequest && playbackMode === "single" && current === track && loaded === track) {
+        void playTrack(track, true);
+      } else {
+        updatePlayback();
+      }
+    }, singleRepeatDelay);
+  }
+  updatePlayback();
 }
 
 function formatTime(seconds) {
@@ -290,8 +346,25 @@ function setVolume(volume) {
 }
 
 function move(offset) {
-  const target = tracks[tracks.indexOf(current) + offset];
-  if (target) void playTrack(target);
+  if (!tracks.length) return;
+  const from = tracks.indexOf(current);
+  const position = from < 0 ? (offset < 0 ? tracks.length - 1 : 0) :
+    (from + offset + tracks.length) % tracks.length;
+  lastRewind = -Infinity;
+  playbackMode = "catalog";
+  void playTrack(tracks[position], true);
+}
+
+function rewind(event) {
+  const time = performance.now();
+  const double = (event.detail === 2 && lastRewind !== -Infinity) ||
+    time - lastRewind <= doubleClickWindow;
+  if (double) {
+    move(-1);
+  } else {
+    lastRewind = time;
+    if (loaded === current && loaded && !audio.error) audio.currentTime = 0;
+  }
 }
 
 function readTrack(entry, ids) {
@@ -335,6 +408,8 @@ async function initialize() {
     const requested = new URL(location.href).searchParams.get("track");
     const shared = tracks.find((track) => track.id === requested);
     if (shared) selectTrack(shared);
+    get("toggle").disabled = tracks.length === 0;
+    get("next").disabled = tracks.length === 0;
     render();
     if (requested && !shared) showNotice("共有された楽曲が見つかりませんでした。");
   } catch (error) {
@@ -353,8 +428,10 @@ updateVolume();
 
 get("query").addEventListener("input", render);
 get("genre").addEventListener("change", render);
-get("toggle").addEventListener("click", () => togglePlayback(current));
-get("previous").addEventListener("click", () => move(-1));
+get("toggle").addEventListener("click", toggleCatalog);
+const rewindButton = get("previous");
+rewindButton.style.touchAction = "manipulation";
+rewindButton.addEventListener("click", rewind);
 get("next").addEventListener("click", () => move(1));
 get("show-lyrics").addEventListener("click", (event) => toggleLyrics(current, event.currentTarget));
 get("close-lyrics").addEventListener("click", () => {
@@ -385,11 +462,14 @@ seek.addEventListener("input", () => {
 for (const event of ["loadedmetadata", "durationchange", "timeupdate", "emptied"]) {
   audio.addEventListener(event, updateTimeline);
 }
-for (const event of ["play", "pause", "ended"]) {
+for (const event of ["play", "pause"]) {
   audio.addEventListener(event, updatePlayback);
 }
+audio.addEventListener("ended", handleEnded);
+window.addEventListener("pagehide", cancelRepeat);
 audio.addEventListener("volumechange", updateVolume);
 audio.addEventListener("error", () => {
+  cancelRepeat();
   if (loaded) showNotice("音声ファイルを読み込めませんでした。");
   updatePlayback();
 });
