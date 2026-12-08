@@ -401,7 +401,7 @@ async function initialize() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     const ids = new Set();
-    tracks = data.map((entry) => readTrack(entry, ids));
+    tracks = data.map((entry) => readTrack(entry, ids)).reverse();
     const genres = [...new Set(tracks.map((track) => track.genre).filter(Boolean))];
     genres.sort((a, b) => a.localeCompare(b, "ja"));
     get("genre").append(...genres.map((genre) => new Option(genre, genre)));
