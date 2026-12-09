@@ -69,5 +69,13 @@
     "mp3": "assets/Velvet Static.mp3",
     "artwork": "assets/Velvet Static.webp",
     "genre": "FUNK ROCK"
+  },
+  {
+    "id": "perfectly-out-of-line",
+    "title": "Perfectly Out of Line",
+    "genre": "MELODIC EDM",
+    "artist": "oppese",
+    "mp3": "assets/Perfectly Out of Line.mp3",
+    "artwork": "assets/Perfectly Out of Line.webp"
   }
 ]
