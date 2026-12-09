@@ -50,3 +50,22 @@ JSON を取得するため、ブラウザから HTTP でアクセスします。
 ```sh
 python -m http.server 8000
 ```
+
+
+## 公開前の歌詞チェック（records / op-rec 共通）
+
+両リポジトリを同じ親フォルダに置き、対象リポジトリで先に `node sync-tracks.mjs` を実行します。以下は **records** から実行します。Node.js 22 以上。追加パッケージやネットワーク接続は不要です。
+
+```powershell
+node tools/lyrics.mjs --check --json
+node tools/lyrics.mjs --track '曲のID' --lyrics 'C:\path\lyrics.txt' --check
+node tools/lyrics.mjs --track '曲のID' --lyrics 'C:\path\lyrics.txt' --apply
+node tools/lyrics.mjs --check
+```
+
+- 既定は両方。片方だけなら `--repo records` または `--repo op-rec`。違う配置では `--base` に両リポジトリの親を指定します。未登録の曲をもう一方へ追加・配信する機能ではありません。
+- 歌詞は既存USLT、既存カタログ、同じ音声の別カタログ、または指定したUTF-8テキストから補完。複数の本文が食い違う場合やタグの読み取りに失敗した場合、書き込まず停止します。
+- 歌詞が不要な曲は `--track ID --instrumental --apply` で明示します。無指定の空欄はエラー。対象を指定しなければ全登録曲を検査します。
+- 現行素材と同じ標準的なID3v2.4またはID3なしのMP3に対応。未対応のタグは安全のため変更しません。音声と歌詞以外のタグを保存前後で比較します。
+- 終了コードは `0` が整合済み・修正完了、`1` は確認モードで修正候補あり、`2` は競合や未解決。Gitへのステージ・コミット・pushはしません。整合確認後に公開してください。
+- テスト: `node --test tools/lyrics.test.mjs`。
