@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{color-scheme:dark;--bg:#101011;--surface:#171719;--line:#2d2c2f;--text:#f5f1e9;--muted:#aaa7aa;--accent:#ff579f;--action:#e5ff43;--action-hover:#f0ff86;--action-ink:#141900;--player-height:116px}
+:root{color-scheme:dark;--bg:#101011;--surface:#171719;--line:#2d2c2f;--text:#f5f1e9;--muted:#aaa7aa;--accent:#ff579f;--action:#55de01;--action-hover:#75fd5d;--action-ink:#141900;--player-height:116px}
 body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI","Hiragino Kaku Gothic ProN",Meiryo,sans-serif;line-height:1.5;padding-bottom:var(--player-height)}
 a{color:inherit;text-decoration:none}
 button,input,select{font:inherit;color:inherit}
@@ -45,6 +45,10 @@ option{background:var(--surface)}
 .track-card.selected{border-color:var(--action)}
 .cover{position:relative;aspect-ratio:1.85;background:#272127;overflow:hidden}
 .cover img{display:block;width:100%;height:100%;object-fit:cover}
+@media(min-width:681px){
+  .cover{aspect-ratio:1}
+  .cover img{object-fit:contain}
+}
 .track-play,#toggle{display:grid;place-items:center;border:0;border-radius:50%;background:var(--action);color:var(--action-ink)}
 .track-play{position:absolute;right:12px;bottom:12px;width:48px;height:48px;box-shadow:0 3px 16px #0008}
 .track-info{padding:14px}
@@ -117,7 +121,7 @@ textarea.share-field{resize:vertical;overflow-wrap:anywhere;line-height:1.36}
 .hero h1{font-family:"Arial Black",Arial,system-ui,sans-serif;font-weight:950;letter-spacing:-.045em;line-height:.91;color:#fff5d9;-webkit-text-stroke:.012em currentColor;filter:drop-shadow(2px 2px 0 #07050a) drop-shadow(-2px -1px 0 #07050a);margin-bottom:23px}
 .hero h1 .title-second{font-size:.87em}
 .hero h1 .title-second > span{color:var(--accent)}
-.hero .hero-button{justify-self:start;justify-content:center;min-height:54px;gap:15px;padding:0 25px;border:2px solid transparent;border-radius:999px;background:var(--action);color:var(--action-ink);box-shadow:0 0 22px #dcff473b;font-size:1.02rem;font-weight:850}
+.hero .hero-button{justify-self:start;justify-content:center;min-height:54px;gap:15px;padding:0 25px;border:2px solid transparent;border-radius:999px;background:var(--action);color:var(--action-ink);box-shadow:0 0 22px #55de013b;font-size:1.02rem;font-weight:850}
 .hero .hero-button::after{content:"";width:.45em;height:.45em;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);margin-right:2px}
 .hero .hero-button:hover{background:var(--action-hover)}
 .hero .hero-button:focus-visible{outline:2px solid #fff6dc;outline-offset:4px}
@@ -125,3 +129,13 @@ textarea.share-field{resize:vertical;overflow-wrap:anywhere;line-height:1.36}
   .hero .eyebrow{gap:7px;letter-spacing:.14em;margin-bottom:13px}
   .hero .hero-button{min-height:50px;padding-inline:20px}
 }
+
+.cover-stage{position:relative;z-index:1}
+.track-play{--dock-shift:22px;transition:transform .2s ease}
+.track-card.selected .track-play{transform:translateY(calc(100% + var(--dock-shift)))}
+.track-info > :not(.track-bottom){padding-inline-end:54px}
+@media(max-width:680px){
+  .track-play{--dock-shift:18px}
+  .track-info > :not(.track-bottom){padding-inline-end:46px}
+}
+@media(prefers-reduced-motion:reduce){.track-play{transition:none}}

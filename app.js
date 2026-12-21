@@ -114,7 +114,9 @@ function trackCard(track) {
   image.alt = "";
   image.loading = "lazy";
   const play = button("", "track-play", () => toggleCover(track));
-  cover.append(image, play);
+  cover.append(image);
+  const coverStage = element("div", "cover-stage");
+  coverStage.append(cover, play);
 
   const info = element("div", "track-info");
   const meta = element("div", "track-meta");
@@ -140,7 +142,7 @@ function trackCard(track) {
   shareButton.setAttribute("aria-label", track.title + " を共有");
   actions.append(shareButton);
   info.append(actions);
-  card.append(cover, info);
+  card.append(coverStage, info);
   return card;
 }
 
