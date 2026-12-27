@@ -19,6 +19,8 @@ let tracks = [];
 let current = null;
 let loaded = null;
 let playRequest = 0;
+let downloadController = null;
+let audioObjectUrl = null;
 let playbackMode = "catalog";
 let repeatTimer = null;
 let lastRewind = -Infinity;
@@ -163,9 +165,11 @@ function render() {
 
 function updatePlayback() {
   const playing = playbackActive();
+  const loading = downloadController !== null;
   const toggle = get("toggle");
   icon(toggle, playing ? "pause" : "play");
-  toggle.setAttribute("aria-label", playing ? "一時停止" : "全曲を順に再生");
+  toggle.setAttribute("aria-label", loading ? "読み込みを中止" : playing ? "一時停止" : "全曲を順に再生");
+  if (current) get("now-artist").textContent = loading ? "読み込み中…" : current.artist;
   for (const card of list.children) {
     const track = tracks.find((candidate) => candidate.id === card.dataset.track);
     const selected = track === current;
@@ -173,7 +177,8 @@ function updatePlayback() {
     card.classList.toggle("selected", selected);
     const control = card.querySelector(".track-play");
     icon(control, active ? "pause" : "play");
-    control.setAttribute("aria-label", track.title + (active ? " を一時停止" : " を再生"));
+    control.setAttribute("aria-label", track.title +
+      (active ? loading ? " の読み込みを中止" : " を一時停止" : " を再生"));
   }
 }
 
@@ -183,12 +188,8 @@ function selectTrack(track) {
   cancelRepeat();
   lastRewind = -Infinity;
   ++playRequest;
-  audio.pause();
-  if (loaded) {
-    loaded = null;
-    audio.removeAttribute("src");
-    audio.load();
-  }
+  cancelDownload();
+  releaseAudio();
   current = track;
   const art = get("now-art");
   art.src = track.artwork;
@@ -220,31 +221,77 @@ function publishMediaMetadata(track) {
   }
 }
 
+function cancelDownload() {
+  downloadController?.abort();
+  downloadController = null;
+}
+
+function releaseAudio() {
+  audio.pause();
+  loaded = null;
+  if (audio.hasAttribute("src")) {
+    audio.removeAttribute("src");
+    audio.load();
+  }
+  if (audioObjectUrl !== null) {
+    URL.revokeObjectURL(audioObjectUrl);
+    audioObjectUrl = null;
+  }
+}
+
 async function playTrack(track, fromStart = false) {
   cancelRepeat();
   selectTrack(track);
   const request = ++playRequest;
-  if (loaded !== track) {
-    loaded = track;
-    audio.src = track.mp3;
-    publishMediaMetadata(track);
-  } else if (audio.error) {
-    audio.load();
+  cancelDownload();
+  // Resume Web Audio while the user gesture is still active.
+  prepareVolume();
+
+  if (loaded !== track || audio.error) {
+    releaseAudio();
+    const controller = new AbortController();
+    downloadController = controller;
+    updateTimeline();
+    updatePlayback();
+    try {
+      // Pages may ignore HTTP Range requests. A complete local Blob is seekable
+      // regardless of the server, and only the current track is retained.
+      const response = await fetch(track.mp3, { signal: controller.signal });
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      const blob = await response.blob();
+      if (request !== playRequest || controller.signal.aborted) return;
+      if (!blob.size || /^text\//i.test(blob.type)) throw new Error("Invalid audio response");
+      audioObjectUrl = URL.createObjectURL(blob);
+      loaded = track;
+      audio.src = audioObjectUrl;
+      publishMediaMetadata(track);
+    } catch (error) {
+      if (request === playRequest && !controller.signal.aborted) {
+        releaseAudio();
+        showNotice("音声ファイルを読み込めませんでした。もう一度お試しください。");
+      }
+      return;
+    } finally {
+      if (downloadController === controller) {
+        downloadController = null;
+        updatePlayback();
+      }
+    }
   } else if (fromStart || audio.ended) {
     audio.currentTime = 0;
   }
-  prepareVolume();
+  if (request !== playRequest) return;
   try {
     await audio.play();
   } catch {
     if (request === playRequest && !audio.error) showNotice("再生できませんでした。もう一度お試しください。");
   }
-  updatePlayback();
+  if (request === playRequest) updatePlayback();
 }
 
 function playbackActive() {
-  return Boolean(current && loaded === current &&
-    (repeatTimer !== null || (!audio.paused && !audio.ended)));
+  return Boolean(current && (downloadController !== null ||
+    (loaded === current && (repeatTimer !== null || (!audio.paused && !audio.ended)))));
 }
 
 function cancelRepeat() {
@@ -255,6 +302,7 @@ function cancelRepeat() {
 function pausePlayback() {
   cancelRepeat();
   ++playRequest;
+  cancelDownload();
   audio.pause();
   updatePlayback();
 }
@@ -468,7 +516,10 @@ for (const event of ["play", "pause"]) {
   audio.addEventListener(event, updatePlayback);
 }
 audio.addEventListener("ended", handleEnded);
-window.addEventListener("pagehide", cancelRepeat);
+window.addEventListener("pagehide", (event) => {
+  pausePlayback();
+  if (!event.persisted) releaseAudio();
+});
 audio.addEventListener("volumechange", updateVolume);
 audio.addEventListener("error", () => {
   cancelRepeat();

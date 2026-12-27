@@ -69,3 +69,7 @@ node tools/lyrics.mjs --check
 - 現行素材と同じ標準的なID3v2.4またはID3なしのMP3に対応。未対応のタグは安全のため変更しません。音声と歌詞以外のタグを保存前後で比較します。
 - 終了コードは `0` が整合済み・修正完了、`1` は確認モードで修正候補あり、`2` は競合や未解決。Gitへのステージ・コミット・pushはしません。整合確認後に公開してください。
 - テスト: `node --test tools/lyrics.test.mjs`。
+
+## 再生方式
+
+再生開始時に選択した1曲だけを取得し、Blob URLとして再生します。HTTP Range非対応の配信先でもシーク可能です。曲切替時は取得中の通信を中止し、旧曲のBlob URLを解放します。初回再生は回線速度に応じて待ち時間が発生します。Cloudflare Pages版（https://bojigen-records.pages.dev/）とGitHub Pages版で共通の再生方式を使用します。
