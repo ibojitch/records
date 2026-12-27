@@ -135,3 +135,28 @@ textarea.share-field{resize:vertical;overflow-wrap:anywhere;line-height:1.36}
   .track-info > :not(.track-bottom){padding-inline-end:46px}
 }
 @media(prefers-reduced-motion:reduce){.track-play{transition:none}}
+
+/* Shared Re;cords dialog: keep label-specific styling outside this scope. */
+#share-dialog {
+  box-sizing:border-box; width:min(456px,calc(100% - 24px)); max-width:100%;
+  max-height:calc(100dvh - 24px); overflow:auto; margin:auto; padding:18px;
+  background:#1c1c1c; color:#f5f5f5; border:1px solid #646464;
+  border-radius:6px; box-shadow:none; color-scheme:dark;
+}
+#share-dialog::backdrop{background:#000b}
+#share-dialog .lyrics-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#share-dialog .lyrics-head h2{font-size:1.25rem;line-height:1.4;margin:0;font-weight:700}
+#share-dialog .lyrics-head button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;background:transparent;color:inherit;font-size:1.5rem;border-radius:50%}
+#share-dialog label{display:block;margin:12px 0 5px;color:inherit}
+#share-dialog .share-field{box-sizing:border-box;display:block;width:100%;min-width:0;margin:0 0 10px;padding:8px;background:#111;color:inherit;border:1px solid #646464;border-radius:0;font:inherit}
+#share-dialog textarea.share-field{resize:vertical;overflow-wrap:anywhere;line-height:1.36}
+#share-dialog .share-field:focus-visible{outline:2px solid #f5f5f5;outline-offset:2px}
+#share-dialog .share-actions{display:flex;gap:8px;flex-wrap:wrap}
+#share-dialog .share-actions :is(button,a){display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:5px 10px;background:transparent;color:inherit;border:1px solid #646464;border-radius:4px;font:inherit;font-size:.83rem;text-decoration:none;white-space:nowrap}
+#share-dialog .share-actions :is(button,a):hover{border-color:#f5f5f5}
+#share-dialog .share-actions [hidden]{display:none !important}
+#share-dialog .share-page-details{margin-top:12px;border-top:1px solid #383838;padding-top:9px}
+#share-dialog .share-page-details summary{cursor:pointer;color:#d7d7d7;font-size:.83rem}
+#share-dialog .share-page-label{font-size:.83rem}
+#share-dialog #copy-status{margin:8px 0 0;color:#b9b9b9;font-size:.83rem}
+#share-dialog #copy-status:empty{display:none}

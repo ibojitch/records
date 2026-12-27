@@ -79,13 +79,20 @@ function trackUrl(track) {
   return url;
 }
 
+let sharingTrack = null;
 function share(track) {
-  get("share-mp3-url").value = track.publishedMp3;
+  sharingTrack = track;
+  const field = get("share-mp3-url");
+  field.value = track.publishedMp3;
+  get("open-mp3-url").href = track.publishedMp3;
   get("share-url").value = trackUrl(track).href;
+  get("share-page-details").open = false;
   get("copy-status").textContent = "";
+  const supported = typeof navigator.share === "function";
+  get("native-share").hidden = !supported;
   shareDialog.showModal();
-  get("share-mp3-url").focus();
-  get("share-mp3-url").select();
+  field.focus();
+  field.select();
 }
 
 function setLyrics(track, trigger = null) {
@@ -539,5 +546,18 @@ async function copyShareUrl(field, name) {
 }
 get("copy-mp3-url").addEventListener("click", () => void copyShareUrl(get("share-mp3-url"), "MP3 URL"));
 get("copy-url").addEventListener("click", () => void copyShareUrl(get("share-url"), "曲ページ URL"));
+get("native-share").addEventListener("click", async () => {
+  if (!sharingTrack) return;
+  try {
+    await navigator.share({
+      title: sharingTrack.title,
+      url: sharingTrack.publishedMp3
+    });
+  } catch (error) {
+    if (error.name !== "AbortError" && shareDialog.open) {
+      get("copy-status").textContent = "共有できませんでした。URLをコピーして共有してください。";
+    }
+  }
+});
 
 void initialize();

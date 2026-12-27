@@ -6,8 +6,8 @@
   <meta name="description" content="Bojigen Re;cords の楽曲カタログ。気になるトラックを見つけて、その場で試聴できます。">
   <meta name="theme-color" content="#101011">
   <title>Bojigen Re;cords</title>
-  <link rel="stylesheet" href="style.css?v=square-covers-1">
-  <script src="app.js?v=cloudflare-share-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=share-dialog-2">
+  <script src="app.js?v=share-dialog-2" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -70,10 +70,17 @@
       <div class="lyrics-head"><h2 id="share-title">楽曲を共有</h2><button aria-label="共有を閉じる">×</button></div>
       <label for="share-mp3-url">MP3 直リンク</label>
       <textarea id="share-mp3-url" class="share-field" rows="3" wrap="soft" readonly spellcheck="false"></textarea>
-      <button id="copy-mp3-url" type="button">MP3 URL をコピー</button>
-      <label for="share-url">曲ページの URL</label>
-      <input id="share-url" class="share-field" type="url" readonly>
-      <button id="copy-url" type="button">曲ページ URL をコピー</button>
+      <div class="share-actions">
+        <button id="copy-mp3-url" type="button">URLをコピー</button>
+        <button id="native-share" type="button" hidden>端末で共有</button>
+        <a id="open-mp3-url" target="_blank" rel="noopener">MP3を開く ↗</a>
+      </div>
+      <details id="share-page-details" class="share-page-details">
+        <summary>曲ページのURL</summary>
+        <label for="share-url" class="share-page-label">曲ページの URL</label>
+        <input id="share-url" class="share-field" type="url" readonly>
+        <div class="share-actions"><button id="copy-url" type="button">曲ページ URL をコピー</button></div>
+      </details>
       <p id="copy-status" role="status"></p>
     </form>
   </dialog>
