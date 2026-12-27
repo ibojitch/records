@@ -6,7 +6,7 @@ const list = get("track-list");
 const seek = get("seek");
 const panel = get("lyrics-panel");
 const shareDialog = get("share-dialog");
-const publicRecords = new URL("https://ibojitch.github.io/records/");
+const publicRecords = new URL("https://bojigen-records.pages.dev/");
 const icons = {
   play: "M7 4v16l13-8z",
   pause: "M6 4h4v16H6zm8 0h4v16h-4z",
@@ -73,7 +73,7 @@ function showNotice(message) {
 }
 
 function trackUrl(track) {
-  const url = new URL(location.href);
+  const url = new URL(publicRecords);
   url.searchParams.set("track", track.id);
   url.hash = "tracks";
   return url;
