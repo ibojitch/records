@@ -52,5 +52,14 @@
     "mp3": "assets/boji-boji-shichau.mp3",
     "artwork": "assets/boji-boji-shichau.webp",
     "genre": "FUNKY ELECTRO POP"
+  },
+  {
+    "id": "unkocopter-victory-jingle",
+    "title": "ウンコプター撃破ジングル",
+    "artist": "oppese",
+    "genre": "JINGLE",
+    "mp3": "assets/unkocopter-victory-jingle.mp3",
+    "artwork": "assets/unkocopter-victory-jingle.webp",
+    "lyrics": "[Chorus]\nう　ん　こ　とってもおいしい　チョコレート\n[Short instrumental outro]"
   }
 ]
