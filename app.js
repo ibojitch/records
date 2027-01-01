@@ -21,6 +21,8 @@ let loaded = null;
 let playRequest = 0;
 let downloadController = null;
 let audioObjectUrl = null;
+let streamLoading = false;
+let pendingSeek = null;
 let playbackMode = "catalog";
 let repeatTimer = null;
 let lastRewind = -Infinity;
@@ -172,7 +174,7 @@ function render() {
 
 function updatePlayback() {
   const playing = playbackActive();
-  const loading = downloadController !== null;
+  const loading = streamLoading || downloadController !== null;
   const toggle = get("toggle");
   icon(toggle, playing ? "pause" : "play");
   toggle.setAttribute("aria-label", loading ? "読み込みを中止" : playing ? "一時停止" : "全曲を順に再生");
@@ -231,9 +233,11 @@ function publishMediaMetadata(track) {
 function cancelDownload() {
   downloadController?.abort();
   downloadController = null;
+  pendingSeek = null;
 }
 
 function releaseAudio() {
+  streamLoading = false;
   audio.pause();
   loaded = null;
   if (audio.hasAttribute("src")) {
@@ -251,53 +255,85 @@ async function playTrack(track, fromStart = false) {
   selectTrack(track);
   const request = ++playRequest;
   cancelDownload();
-  // Resume Web Audio while the user gesture is still active.
   prepareVolume();
 
   if (loaded !== track || audio.error) {
     releaseAudio();
-    const controller = new AbortController();
-    downloadController = controller;
+    // Start the native progressive MP3 stream immediately. Only an explicit
+    // seek needs the complete-file fallback on a host without HTTP Range.
+    loaded = track;
+    streamLoading = true;
+    audio.src = track.mp3;
+    publishMediaMetadata(track);
     updateTimeline();
     updatePlayback();
-    try {
-      // Pages may ignore HTTP Range requests. A complete local Blob is seekable
-      // regardless of the server, and only the current track is retained.
-      const response = await fetch(track.mp3, { signal: controller.signal });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const blob = await response.blob();
-      if (request !== playRequest || controller.signal.aborted) return;
-      if (!blob.size || /^text\//i.test(blob.type)) throw new Error("Invalid audio response");
-      audioObjectUrl = URL.createObjectURL(blob);
-      loaded = track;
-      audio.src = audioObjectUrl;
-      publishMediaMetadata(track);
-    } catch (error) {
-      if (request === playRequest && !controller.signal.aborted) {
-        releaseAudio();
-        showNotice("音声ファイルを読み込めませんでした。もう一度お試しください。");
-      }
-      return;
-    } finally {
-      if (downloadController === controller) {
-        downloadController = null;
-        updatePlayback();
-      }
-    }
   } else if (fromStart || audio.ended) {
     audio.currentTime = 0;
   }
-  if (request !== playRequest) return;
   try {
     await audio.play();
   } catch {
     if (request === playRequest && !audio.error) showNotice("再生できませんでした。もう一度お試しください。");
+  } finally {
+    if (request === playRequest) {
+      streamLoading = false;
+      updatePlayback();
+    }
   }
-  if (request === playRequest) updatePlayback();
+}
+
+async function seekTo(time) {
+  if (!current || loaded !== current || !Number.isFinite(time)) return;
+  if (downloadController) {
+    pendingSeek = time;
+    return;
+  }
+  if (audioObjectUrl) {
+    audio.currentTime = time;
+    return;
+  }
+  // A host which ignores byte ranges cannot reliably seek even within buffered
+  // audio. Download just this track on demand, then seek the local Blob.
+  const track = current;
+  const resume = !audio.paused;
+  const request = ++playRequest;
+  const controller = new AbortController();
+  pendingSeek = time;
+  downloadController = controller;
+  streamLoading = false;
+  audio.pause();
+  updatePlayback();
+  try {
+    const response = await fetch(track.mp3, { signal: controller.signal });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const blob = await response.blob();
+    if (request !== playRequest || controller.signal.aborted) return;
+    if (!blob.size || /^text\//i.test(blob.type)) throw new Error("Invalid audio response");
+    const target = pendingSeek;
+    releaseAudio();
+    audioObjectUrl = URL.createObjectURL(blob);
+    loaded = track;
+    audio.src = audioObjectUrl;
+    audio.currentTime = target;
+    if (resume) await audio.play();
+    if (request === playRequest && pendingSeek !== target) audio.currentTime = pendingSeek;
+  } catch {
+    if (request === playRequest && !controller.signal.aborted) {
+      showNotice("音声ファイルを読み込めませんでした。もう一度お試しください。");
+      if (resume && loaded === track && !audio.error) void audio.play().catch(() => {});
+    }
+  } finally {
+    if (downloadController === controller) {
+      downloadController = null;
+      pendingSeek = null;
+      updateTimeline();
+      updatePlayback();
+    }
+  }
 }
 
 function playbackActive() {
-  return Boolean(current && (downloadController !== null ||
+  return Boolean(current && (streamLoading || downloadController !== null ||
     (loaded === current && (repeatTimer !== null || (!audio.paused && !audio.ended)))));
 }
 
@@ -310,7 +346,9 @@ function pausePlayback() {
   cancelRepeat();
   ++playRequest;
   cancelDownload();
-  audio.pause();
+  if (streamLoading) releaseAudio();
+  else audio.pause();
+  streamLoading = false;
   updatePlayback();
 }
 
@@ -362,7 +400,7 @@ function formatTime(seconds) {
 
 function updateTimeline() {
   const duration = loaded && Number.isFinite(audio.duration) ? audio.duration : 0;
-  const elapsed = duration ? audio.currentTime : 0;
+  const elapsed = duration ? (pendingSeek ?? audio.currentTime) : 0;
   seek.max = String(duration);
   seek.value = String(elapsed);
   seek.disabled = duration <= 0;
@@ -420,7 +458,7 @@ function rewind(event) {
     move(-1);
   } else {
     lastRewind = time;
-    if (loaded === current && loaded && !audio.error) audio.currentTime = 0;
+    if (loaded === current && loaded && !audio.error) void seekTo(0);
   }
 }
 
@@ -514,7 +552,7 @@ get("volume").addEventListener("input", (event) => {
   updateVolume();
 });
 seek.addEventListener("input", () => {
-  if (!seek.disabled) audio.currentTime = Number(seek.value);
+  if (!seek.disabled) void seekTo(Number(seek.value));
 });
 for (const event of ["loadedmetadata", "durationchange", "timeupdate", "emptied"]) {
   audio.addEventListener(event, updateTimeline);
@@ -529,6 +567,7 @@ window.addEventListener("pagehide", (event) => {
 });
 audio.addEventListener("volumechange", updateVolume);
 audio.addEventListener("error", () => {
+  streamLoading = false;
   cancelRepeat();
   if (loaded) showNotice("音声ファイルを読み込めませんでした。");
   updatePlayback();

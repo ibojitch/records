@@ -72,4 +72,6 @@ node tools/lyrics.mjs --check
 
 ## 再生方式
 
-再生開始時に選択した1曲だけを取得し、Blob URLとして再生します。HTTP Range非対応の配信先でもシーク可能です。曲切替時は取得中の通信を中止し、旧曲のBlob URLを解放します。初回再生は回線速度に応じて待ち時間が発生します。Cloudflare Pages版（https://bojigen-records.pages.dev/）とGitHub Pages版で共通の再生方式を使用します。
+選択した1曲のMP3をストリーミング再生で開始し、全ファイルの取得を待ちません。初めてシークした場合のみ現在曲をBlobとして取得し、HTTP Range非対応でもシーク可能にします。曲切替時は通信を中止し、旧曲のBlob URLを解放します。公開MP3と共有リンクは従来どおりです。Cloudflare Pages版とGitHub Pages版は共通の方式です。
+
+回帰テスト（Chrome・Node.js 22以降）：`node tests/progressive-playback.mjs`。低速・Range非対応の配信を再現して、全取得前の再生開始、シーク、切替、中止・再試行を検証します。
